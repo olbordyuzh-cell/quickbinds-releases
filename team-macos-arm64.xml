@@ -4,25 +4,25 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>QuickBinds — Команда</title>
         <item>
-            <title>0.4.3</title>
-            <pubDate>Thu, 03 Dec 2026 20:26:05 +0200</pubDate>
-            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.3</link>
-            <sparkle:version>22</sparkle:version>
-            <sparkle:shortVersionString>0.4.3</sparkle:shortVersionString>
+            <title>0.4.4</title>
+            <pubDate>Thu, 03 Dec 2026 20:36:52 +0200</pubDate>
+            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.4</link>
+            <sparkle:version>23</sparkle:version>
+            <sparkle:shortVersionString>0.4.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="plain-text"><![CDATA[QuickBinds — Команда 0.4.3 для Mac с Apple Silicon
+            <description sparkle:format="plain-text"><![CDATA[QuickBinds — Команда 0.4.4 для Mac с Apple Silicon
 
-• Проверка, загрузка и установка подписанного обновления из меню приложения.
-• После перезапуска QuickBinds восстанавливает действующий вход через Связку ключей macOS.
-• «Общие», «Мои», избранные ответы и настройки сохраняются.
+• Приложение само проверяет наличие обновлений. Для ручной проверки откройте меню QuickBinds → «Проверить обновления…».
+• После установки обновления QuickBinds восстанавливает действующий сеанс через Связку ключей macOS. Общая и личная библиотеки сохраняются.
+• При временном отсутствии связи приложение повторяет проверку сеанса автоматически.
 
-При первом переходе с 0.4.2 потребуется один вход. Выход из аккаунта, отзыв доступа или истечение сеанса требуют повторного входа.
+При первом переходе с версий 0.4.2 или 0.4.3 потребуется один вход. После явного выхода, окончания срока сеанса или отзыва доступа авторизация потребуется снова.
 ]]></description>
-            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.3/QuickBinds-Team-macOS-arm64-0.4.3.zip" length="2404677" type="application/octet-stream" sparkle:edSignature="hZu8CaCPbtKOoRt8koWKoel1yFYinWWBUMotdFbAtHi+Mgw94L8Rr801+8rpnXpRe6ls7MP/Q4SBUhPmsyJ0BQ=="></enclosure>
+            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.4/QuickBinds-Team-macOS-arm64-0.4.4.zip" length="2443137" type="application/octet-stream" sparkle:edSignature="tBqzmEZN7ghkmsD9+ul0S47Yf4iZgtpdEP4EpEWzBBG7TZ29C222rj6Iqg8wGGulsfR4TIAqJbOENtcexqYADQ=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: N4YWt5/MFIkLJ5HZvBfibVTvKLZuaB+Ng9WeoIlNpK6iKsULRL0P3xJ51A6FySMZHDKg/u5nrv91/WJ87nJeAA==
-length: 2091
+edSignature: jrYGCJ4jPpFXiR/CLgbLHG9ZMzLpZ5j96CEJ8Hw0+wdPUUg7hEPl/7qtqzCixO4yLKYAgRBfq1APG1qyVE/wBA==
+length: 2358
 -->

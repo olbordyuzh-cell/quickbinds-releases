@@ -4,25 +4,19 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>QuickBinds — Команда</title>
         <item>
-            <title>0.4.4</title>
-            <pubDate>Thu, 03 Dec 2026 20:36:52 +0200</pubDate>
-            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.4</link>
-            <sparkle:version>23</sparkle:version>
-            <sparkle:shortVersionString>0.4.4</sparkle:shortVersionString>
+            <title>0.4.8</title>
+            <pubDate>Sun, 06 Dec 2026 10:24:04 +0200</pubDate>
+            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.8</link>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>0.4.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="plain-text"><![CDATA[QuickBinds — Команда 0.4.4 для Mac с Apple Silicon
-
-• Приложение само проверяет наличие обновлений. Для ручной проверки откройте меню QuickBinds → «Проверить обновления…».
-• После установки обновления QuickBinds восстанавливает действующий сеанс через Связку ключей macOS. Общая и личная библиотеки сохраняются.
-• При временном отсутствии связи приложение повторяет проверку сеанса автоматически.
-
-При первом переходе с версий 0.4.2 или 0.4.3 потребуется один вход. После явного выхода, окончания срока сеанса или отзыва доступа авторизация потребуется снова.
+            <description sparkle:format="plain-text"><![CDATA[Избранные ответы показываются первыми в быстром поиске. Их порядок можно менять перетаскиванием в разделе «Избранное».
 ]]></description>
-            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.4/QuickBinds-Team-macOS-arm64-0.4.4.zip" length="2443137" type="application/octet-stream" sparkle:edSignature="tBqzmEZN7ghkmsD9+ul0S47Yf4iZgtpdEP4EpEWzBBG7TZ29C222rj6Iqg8wGGulsfR4TIAqJbOENtcexqYADQ=="></enclosure>
+            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.8/QuickBinds-Team-macOS-arm64-0.4.8.zip" length="2670931" type="application/octet-stream" sparkle:edSignature="qOWcTSi/wGlG9k7AOmPAQ8DsrbGHtSpPPEzifpI3tWXFkOnz9I99YHv686fD3UkNlAU1VuLU3cJeA18eziz5Cw=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: jrYGCJ4jPpFXiR/CLgbLHG9ZMzLpZ5j96CEJ8Hw0+wdPUUg7hEPl/7qtqzCixO4yLKYAgRBfq1APG1qyVE/wBA==
-length: 2358
+edSignature: CfYsigOGxhp92vmGgEF4HkNVr2ljPUk1xgQZw7JGEBXbSb65/yYLREPvjk5IUfDlNBseW3PVG2byHRIdFxMlAw==
+length: 1602
 -->

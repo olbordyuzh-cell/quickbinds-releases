@@ -1,0 +1,42 @@
+name: Publish QuickBinds for Windows
+on:
+  push:
+    branches: [main]
+    paths: ['packages/team-windows-x64/release.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: quickbinds-windows-release
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: { persist-credentials: false }
+      - name: Check upgrade, protected data and restart on Windows
+        shell: pwsh
+        run: ./packages/team-windows-x64/check-upgrade.ps1
+  publish:
+    needs: upgrade
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: { persist-credentials: false }
+      - name: Publish verified downloads for legacy clients
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          manifest=packages/team-windows-x64/release.json
+          version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' "$manifest")
+          base=https://srv2235646.hstgr.cloud/download
+          exe="QuickBinds-Setup-Windows-x64-$version.exe"
+          zip=QuickBinds-Windows-x64.zip
+          curl -fsS --retry 3 -o "$exe" "$base/$exe"
+          curl -fsS --retry 3 -o "$zip" "$base/QuickBinds-Windows-x64-$version.zip"
+          printf '%s  %s\n' "$(jq -er .sha256 "$manifest")" "$exe" "$(jq -er .zip_sha256 "$manifest")" "$zip" | sha256sum -c -
+          jq -er .notes "$manifest" > "$RUNNER_TEMP/notes.txt"
+          gh release create "windows-v$version" "$exe" "$zip" --target "$GITHUB_SHA" --title "QuickBinds $version · Windows" --notes-file "$RUNNER_TEMP/notes.txt" --latest=false

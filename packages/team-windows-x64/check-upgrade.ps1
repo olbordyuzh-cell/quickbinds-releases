@@ -30,6 +30,19 @@ $decrypted = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAll
 if ([Convert]::ToBase64String($decrypted) -ne [Convert]::ToBase64String($payload) -or (Get-FileHash $library).Hash -ne $libraryHash) { throw 'User data changed' }
 # Drop these synthetic fixtures before opening the app with its default local library.
 Remove-Item $session,$library
+if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Use an isolated Windows CI runner for the release fixture.' }
+$history = [ordered]@{
+    schemaVersion = 2; id = [guid]::NewGuid().ToString(); generation = [guid]::NewGuid().ToString()
+    settings = @{ quickLanguage = 'ru' }
+    binds = @(); categories = @(); profiles = @(); bonusOffers = @(); bonusSites = @(); bonusImportReviews = @()
+    languages = @(@{code='ru';name='Русский';enabled=$true},@{code='en';name='Английский';enabled=$true})
+    windowsLocalChangeHistory = @(
+        @{ Id=1; Actor='Fixture'; created_at='2026-12-05T14:05:00+00:00'; Scope='local'; Kind='updated'; Title='First fixture'; Changes=@(@{Field='Название'; Before='Archived phrase'; After='First fixture'}) },
+        @{ Id=2; Actor='Fixture'; created_at='2026-12-06T18:56:00+00:00'; Scope='local'; Kind='updated'; Title='Second fixture.'; Changes=@(@{Field='Название'; Before='Second fixture'; After='Second fixture.'}) }
+    )
+}
+[IO.File]::WriteAllText($library,($history | ConvertTo-Json -Depth 8))
+
 $parent = Start-Process powershell -ArgumentList '-NoProfile','-Command','Start-Sleep 45' -PassThru
 $p = Start-Process $installer -ArgumentList '/S',"/QBUPDATE=$($parent.Id)" -PassThru
 Start-Sleep 2
@@ -44,3 +57,6 @@ do {
 } while ([DateTime]::UtcNow -lt $deadline)
 if (!$app) { throw 'Updated app did not reopen a window' }
 Write-Output "Windows upgrade from 0.4.8 to $($r.version), DPAPI data, library and relaunch verified."
+
+& powershell.exe -NoProfile -STA -File "$PSScriptRoot/check-history.ps1" -AppPid $app.Id
+if ($LASTEXITCODE -ne 0) { throw "History UI test failed ($LASTEXITCODE)" }

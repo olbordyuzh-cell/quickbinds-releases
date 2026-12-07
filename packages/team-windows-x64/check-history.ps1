@@ -27,22 +27,53 @@ Invoke-Element $nav
 $field = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit -and $e.Current.Name -eq 'Поиск по автору, названию и тексту изменений' } 'history search field'
 $latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'latest event'
 
-function Wait-Closed {
-    $until=[DateTime]::UtcNow.AddSeconds(6)
-    do {
-        $visible=@(foreach ($el in (Current-Elements)) { if ($el.Current.Name -eq 'Название бинда. Стало' -and !$el.Current.IsOffscreen) { $el } })
-        if (!$visible.Count) { return }
-        Start-Sleep -Milliseconds 120
-    } while ([DateTime]::UtcNow -lt $until)
-    throw 'Collapsed card still shows its details'
+# Read the same native RichEdit controls that display the before/after content.
+# Some Windows builds expose only their adjacent labels through UI Automation.
+Add-Type @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class QuickBindsVisibleText {
+    private delegate bool Visit(IntPtr h, IntPtr data);
+    [StructLayout(LayoutKind.Sequential)] private struct Rect { public int L,T,R,B; }
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr parent, Visit cb, IntPtr data);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out Rect r);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder text,int size);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr w,StringBuilder text,uint flags,uint ms,out IntPtr result);
+    public static string[] Read(IntPtr parent) {
+        var values = new List<string>();
+        EnumChildWindows(parent,delegate(IntPtr h, IntPtr _) {
+            var name=new StringBuilder(256); GetClassName(h,name,name.Capacity);
+            Rect r;
+            if (name.ToString().IndexOf("RichEdit",StringComparison.OrdinalIgnoreCase)<0 || !IsWindowVisible(h) ||
+                !GetWindowRect(h,out r) || r.R-r.L<40 || r.B-r.T<8) return true;
+            var text=new StringBuilder(2048); IntPtr result;
+            if (SendMessageTimeout(h,13,new IntPtr(text.Capacity),text,2,1000,out result)!=IntPtr.Zero) values.Add(text.ToString());
+            return true;
+        },IntPtr.Zero);
+        return values.ToArray();
+    }
 }
-$after = Wait-Element { param($e) $e.Current.Name -eq 'Название бинда. Стало' -and !$e.Current.IsOffscreen } 'expanded title comparison'
+'@
+function Wait-Comparison([bool]$expanded) {
+    $until=[DateTime]::UtcNow.AddSeconds(9)
+    do {
+        $values=[QuickBindsVisibleText]::Read((Get-Process -Id $AppPid).MainWindowHandle)
+        if ($expanded -and $values -contains 'Second fixture' -and $values -contains 'Second fixture.') { return }
+        if (!$expanded -and $values -notcontains 'Second fixture' -and $values -notcontains 'Second fixture.') { return }
+        Start-Sleep -Milliseconds 150
+    } while ([DateTime]::UtcNow -lt $until)
+    throw "Unexpected visible comparison (expanded=$expanded): $($values -join ' | ')"
+}
+Wait-Comparison $true
 $note = Wait-Element { param($e) $e.Current.Name -eq 'Добавлена точка в конце названия' } 'punctuation note'
 Invoke-Element $latest
-Wait-Closed
+Wait-Comparison $false
 $latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'closed card'
 Invoke-Element $latest
-$before = Wait-Element { param($e) $e.Current.Name -eq 'Название бинда. Было' -and !$e.Current.IsOffscreen } 'reopened title comparison'
+Wait-Comparison $true
 $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Archived phrase')
 $first = Wait-Element { param($e) $e.Current.Name -like '*First fixture*' } 'event matched by its previous title'
 $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('no-match-test-841403')

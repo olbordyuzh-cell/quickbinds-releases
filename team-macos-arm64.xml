@@ -4,19 +4,19 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>QuickBinds — Команда</title>
         <item>
-            <title>0.4.10</title>
-            <pubDate>Mon, 07 Dec 2026 18:46:46 +0200</pubDate>
-            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.10</link>
-            <sparkle:version>29</sparkle:version>
-            <sparkle:shortVersionString>0.4.10</sparkle:shortVersionString>
+            <title>0.4.11</title>
+            <pubDate>Mon, 07 Dec 2026 19:53:06 +0200</pubDate>
+            <link>https://github.com/olbordyuzh-cell/quickbinds-releases/releases/tag/team-macos-v0.4.11</link>
+            <sparkle:version>30</sparkle:version>
+            <sparkle:shortVersionString>0.4.11</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="plain-text"><![CDATA[В верхней части меню появилась история изменений биндов. В записи видно, кто внёс изменение и что было до и после. Отображение сайтов и бонусов временно отключено.
+            <description sparkle:format="plain-text"><![CDATA[История изменений сгруппирована по дням. Карточки раскрывают «Было» и «Стало» и выделяют изменённые символы. Добавлен поиск по автору, названию и текстам в общей и личной истории.
 ]]></description>
-            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.10/QuickBinds-Team-macOS-arm64-0.4.10.zip" length="2724096" type="application/octet-stream" sparkle:edSignature="XMTzvjCkpEB7N4KMOd9PjsIMgd/JXDHsp0XSd62fcFFXRUf0ModzxxzVrXOIebFciHFRtaS9ALWS+l1CQhAMCQ=="></enclosure>
+            <enclosure url="https://github.com/olbordyuzh-cell/quickbinds-releases/releases/download/team-macos-v0.4.11/QuickBinds-Team-macOS-arm64-0.4.11.zip" length="2788095" type="application/octet-stream" sparkle:edSignature="s3o3YIizk5qjelCYeY4piEX+QrHBEknHyAMcM9mczbw1Xx6gvjB/LDmKMnPXmju/x0F8SjDBZp3WpJNc8qCxAA=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: xVq61PTe2GeGl3p9fxV+ZTE72AMroLKmaX94qJX6tc1dPtxyItADX1Yhbo2hOr7ycIcrCs+5/uMvKeUdfBr2CQ==
-length: 1684
+edSignature: 59qhJJHI9uor8+3+inNiTuL8FyCHbTBM3Y7XxiwsLT11JNIPpcc/88/kKwe86fGivMYr+tTq+g9UkcRuEYfyBg==
+length: 1716
 -->

@@ -24,7 +24,7 @@ function Invoke-Element($el) {
 }
 $nav = Wait-Element { param($e) $e.Current.Name -eq 'История изменений' -and $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button } 'history navigation'
 Invoke-Element $nav
-$field = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit -and $e.Current.Name -eq 'Поиск по автору, названию и тексту изменений' } 'history search field'
+$field = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit -and $e.Current.Name -eq 'Поиск по автору, названию, аннотации и тексту изменений' } 'history search field'
 $latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'latest event'
 
 # Read the same native RichEdit controls that display the before/after content.
@@ -42,6 +42,7 @@ public static class QuickBindsVisibleText {
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out Rect r);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder text,int size);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr w,StringBuilder text,uint flags,uint ms,out IntPtr result);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint msg,IntPtr w,IntPtr l);
     public static string[] Read(IntPtr parent) {
         var values = new List<string>();
         EnumChildWindows(parent,delegate(IntPtr h, IntPtr _) {
@@ -68,7 +69,53 @@ function Wait-Comparison([bool]$expanded) {
     throw "Unexpected visible comparison (expanded=$expanded): $($values -join ' | ')"
 }
 Wait-Comparison $true
-$note = Wait-Element { param($e) $e.Current.Name -eq 'Добавлена точка в конце названия' } 'punctuation note'
+function Wait-Editor {
+    $desktop=[System.Windows.Automation.AutomationElement]::RootElement
+    $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$AppPid)
+    $until=[DateTime]::UtcNow.AddSeconds(10)
+    do {
+        foreach($win in $desktop.FindAll([System.Windows.Automation.TreeScope]::Children,$condition)) {
+            if ($win.Current.Name -eq 'Аннотация к изменению') { return $win }
+            $modal = $win.FindFirst($scope,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Аннотация к изменению')))
+            if ($modal) { return $modal }
+        }
+        Start-Sleep -Milliseconds 120
+    } while ([DateTime]::UtcNow -lt $until)
+    throw 'Annotation editor missing'
+}
+function Edit-Note([string]$button, [string]$value, [string]$finish) {
+    $open = Wait-Element { param($e) $e.Current.Name -eq $button -and $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button } $button
+    if (![QuickBindsVisibleText]::PostMessage([IntPtr]$open.Current.NativeWindowHandle,245,[IntPtr]::Zero,[IntPtr]::Zero)) { throw "Failed to open annotation dialog" }
+    $editor=Wait-Editor
+    $nameProp=[System.Windows.Automation.AutomationElement]::NameProperty
+    $text=$editor.FindAll($scope,(New-Object System.Windows.Automation.PropertyCondition($nameProp,'Текст аннотации'))) | Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit } | Select-Object -First 1
+    if (!$text) { throw 'Annotation text box missing' }
+    $text.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($value)
+    $submit=$editor.FindFirst($scope,(New-Object System.Windows.Automation.PropertyCondition($nameProp,$finish)))
+    Invoke-Element $submit
+}
+$autoNote = @(foreach($el in (Current-Elements)) { if ($el.Current.Name -eq 'Добавлена точка в конце названия') { $el } })
+if ($autoNote.Count) { throw 'Automatic caption still present' }
+$manual = 'Уточнение от автора 12'
+Edit-Note 'Добавить аннотацию' $manual 'Сохранить'
+$visible = Wait-Element { param($e) $e.Current.Name -eq $manual } 'saved manual annotation'
+$fixturePath = Join-Path $env:LOCALAPPDATA 'QuickBinds/library.json'
+function Check-Saved([string]$expected) {
+    $history = @((Get-Content -Raw -Encoding UTF8 $fixturePath | ConvertFrom-Json).windowsLocalChangeHistory)
+    if ($history.Count -ne 2 -or [string]($history | Where-Object Id -eq 2).annotation -ne $expected) { throw 'Persisted annotation or event count is incorrect' }
+}
+Check-Saved $manual
+Edit-Note 'Изменить аннотацию' 'Текст отменён' 'Отмена'
+Check-Saved $manual
+$field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($manual)
+$latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'search by annotation'
+$field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')
+Edit-Note 'Изменить аннотацию' '' 'Сохранить'
+$cleared = Wait-Element { param($e) $e.Current.Name -eq 'Добавить аннотацию' } 'cleared annotation'
+Check-Saved ''
+$latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'reloaded latest event'
+Write-Output 'Verified adding, persisting, cancelling, searching and clearing a manual annotation on an existing event.'
+
 Invoke-Element $latest
 Wait-Comparison $false
 $latest = Wait-Element { param($e) $e.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button -and $e.Current.Name -like '*Second fixture.*' } 'closed card'
